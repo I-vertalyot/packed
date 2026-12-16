@@ -1,0 +1,19 @@
+{
+  "name": "packed-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Packed packing list as a native app (Tauri 2)",
+  "scripts": {
+    "prepare-web": "node prepare-web.mjs",
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "android:init": "tauri android init",
+    "android:build": "tauri android build",
+    "ios:init": "tauri ios init",
+    "ios:build": "tauri ios build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}
