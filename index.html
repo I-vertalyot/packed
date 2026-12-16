@@ -1438,6 +1438,10 @@ body{background-image:linear-gradient(180deg,transparent 0,transparent 26%,rgba(
 :root:root:root:root:root:root[data-palette="nigella"]:not([data-app-theme="dark"]) .cp-pop .cp-opt:not(.cp-new){background:#FFF9F3!important}
 :root:root:root:root:root:root:root .catpick:has(.cp-btn){background:linear-gradient(transparent,transparent),var(--cpb)!important}
 }
+.catdel-row{display:flex;justify-content:flex-end;padding:8px 12px 10px;border-top:1px solid color-mix(in srgb,var(--cc) 20%,transparent)}
+.catdel-row .btn.ghost.danger-link{padding:6px 4px;font-size:14px;font-weight:600}
+.catdel-ask{margin:8px 10px 10px}
+:root:root .catdel-ask .btn.danger{background:var(--danger)!important;border-color:var(--danger)!important;color:#fff!important}
 </style>
 </head>
 <body>
@@ -1541,7 +1545,7 @@ const L={
   tutSkip:'Přeskočit',tutNext:'Další',tutBack:'Zpět',tutGo:'Jdeme na to!',tutAgain:'Zobrazit průvodce',tutLabel:'Průvodce aplikací',packedOf:'věcí sbaleno',resetPack:'Zrušit odškrtnutí',
   inv:'Inventář',invSub:'Všechno, co bereš na cesty. V každé cestě si z toho vybíráš.',catsN:n=>n+' '+csPl(n,'kategorie','kategorie','kategorií'),thing:'Věc',thingPh:'např. Čelovka',add:'Přidat',
   invNote:'Kategorii vyber v nabídce vedle názvu. Název věci přepíšeš klepnutím, klepnutím na kategorii u věci ji přesuneš jinam. Barvu kategorie změníš kliknutím na barevné kolečko.',
-  invEmpty:'Inventář je prázdný. Přidej první věc výše.',invClear:'Vymazat inventář',invClearQ:'Vymazat celý inventář?',invClearSub:n=>`Zmizí ${n} a všechny kategorie. Seznamy ve tvých cestách se tím vyprázdní. Hned potom to můžeš vrátit zpět.`,undoInvCleared:'Inventář vymazán',name:'Název',
+  invEmpty:'Inventář je prázdný. Přidej první věc výše.',invClear:'Vymazat inventář',invClearQ:'Vymazat celý inventář?',invClearSub:n=>`Zmizí ${n} a všechny kategorie. Seznamy ve tvých cestách se tím vyprázdní. Hned potom to můžeš vrátit zpět.`,undoInvCleared:'Inventář vymazán',delCat:'Smazat kategorii',delCatQ:(c,n,u)=>`Smazat kategorii „${c}“ a ${n} ${csPl(n,'věc','věci','věcí')} v ní${u?` (i z ${u} ${csPl(u,'cesty','cest','cest')})`:''}?`,undoCatDel:c=>`Kategorie „${c}“ smazána`,name:'Název',
   delItemQ:(n,u)=>`Smazat „${n}“${u?` (je ve ${u} ${csPl(u,'cestě','cestách','cestách')})`:''}?`,
   backup:'Export a záloha',backupNote:'Všechno se ukládá automaticky v tomto zařízení. Zálohou do souboru si data pojistíš nebo je přeneseš do jiného telefonu či počítače.',
   dlBackup:'Stáhnout celou zálohu',ulBackup:'Importovat inventář',
@@ -1593,7 +1597,7 @@ const L={
   tutSkip:'Skip',tutNext:'Next',tutBack:'Back',tutGo:'Let’s go!',tutAgain:'Show the tutorial',tutLabel:'App tutorial',packedOf:'items packed',resetPack:'Uncheck all',
   inv:'Inventory',invSub:'Everything you take on trips. Pick from it in each trip.',catsN:n=>n+' '+enPl(n,'category','categories'),thing:'Item',thingPh:'e.g. Headlamp',add:'Add',
   invNote:'Pick a category from the menu next to the name. Tap an item’s name to rename it; tap its category to move it to another one. Click a category’s colour dot to change its colour.',
-  invEmpty:'Your inventory is empty. Add the first item above.',invClear:'Clear inventory',invClearQ:'Clear your whole inventory?',invClearSub:n=>`This removes ${n} and all categories. The lists in your trips will be emptied too. You can undo it right after.`,undoInvCleared:'Inventory cleared',name:'Name',
+  invEmpty:'Your inventory is empty. Add the first item above.',invClear:'Clear inventory',invClearQ:'Clear your whole inventory?',invClearSub:n=>`This removes ${n} and all categories. The lists in your trips will be emptied too. You can undo it right after.`,undoInvCleared:'Inventory cleared',delCat:'Delete category',delCatQ:(c,n,u)=>`Delete “${c}” and its ${n} ${enPl(n,'item','items')}${u?` (also from ${u} ${enPl(u,'trip','trips')})`:''}?`,undoCatDel:c=>`“${c}” deleted`,name:'Name',
   delItemQ:(n,u)=>`Delete “${n}”${u?` (used in ${u} ${enPl(u,'trip','trips')})`:''}?`,
   backup:'Export & backup',backupNote:'Everything saves automatically on this device. Download a backup file to keep your data safe or move it to another phone or computer.',
   dlBackup:'Download full backup',ulBackup:'Import inventory',
@@ -2062,7 +2066,9 @@ function viewInv(){
       return `<div class="inv"><input class="inp rename" id="nm-${it.id}" data-id="${it.id}" value="${esc(it.name)}" aria-label="${T.name}">
         <label class="movebtn" title="${esc(T.moveTo)}" style="--cc:var(--c-${catColor(it.cat||OTHER())})"><span class="mv-l">${esc(it.cat||OTHER())}</span><svg width="10" height="10" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg><select class="recat-sel" id="mv-${it.id}" data-id="${it.id}" aria-label="${esc(T.moveTo)}: ${esc(it.name)}">${catOptions(it.cat||OTHER())}</select></label>
         <button class="x" data-act="del-item" data-id="${it.id}" aria-label="${T.del} ${esc(it.name)}">×</button></div>
-        ${ui.newCatFor===it.id?`<form class="newcat" data-id="${it.id}"><input class="inp" id="nc-${it.id}" name="newcat" required placeholder="${esc(T.newCatPh)}" autocomplete="off" aria-label="${esc(T.newCat)}"><button class="btn primary" type="submit">${T.ok}</button><button class="btn ghost" type="button" data-act="newcat-cancel">${T.cancel}</button></form>`:''}`}).join('')}</div>`).join('');
+        ${ui.newCatFor===it.id?`<form class="newcat" data-id="${it.id}"><input class="inp" id="nc-${it.id}" name="newcat" required placeholder="${esc(T.newCatPh)}" autocomplete="off" aria-label="${esc(T.newCat)}"><button class="btn primary" type="submit">${T.ok}</button><button class="btn ghost" type="button" data-act="newcat-cancel">${T.cancel}</button></form>`:''}`}).join('')}${(()=>{const cu=new Set(l.map(it=>it.id)),tu=state.trips.filter(t=>Object.values(t.picks).some(p=>p&&Object.keys(p).some(k=>cu.has(k)))).length;
+      return ui.delCat===c?`<div class="confirm catdel-ask">${esc(T.delCatQ(c,l.length,tu))} <span class="spacer"></span><button class="btn" data-act="del-cat-no">${T.no}</button><button class="btn danger" data-act="del-cat-yes" data-c="${esc(c)}">${T.del}</button></div>`
+      :`<div class="catdel-row"><button class="btn ghost danger-link" data-act="del-cat" data-c="${esc(c)}"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>${esc(T.delCat)}</button></div>`})()}</div>`).join('');
   return `${ui.invClear?invClearModal():''}<div class="invhero"><div class="ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></div><div><h1>${T.inv}</h1><div class="meta">${T.things(state.items.length)} · ${T.catsN(new Set(state.items.map(i=>i.cat||OTHER())).size)}</div></div></div><p class="invsub">${esc(T.invSub)}</p>
     <section class="panel addpanel">
       <h2 class="pick-title">${T.addOrSearch}</h2>
@@ -2141,7 +2147,7 @@ function readImport(file){
 
 let PDF_FONTS=null;
 let __pfP=null;function loadPdfFonts(){if(PDF_FONTS)return Promise.resolve();if(!__pfP)__pfP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='pdf-fonts.js';sc.onload=()=>{PDF_FONTS=window.PDF_FONTS;PDF_FONTS?ok():no()};sc.onerror=()=>{__pfP=null;no(new Error('pdf fonts'))};document.head.appendChild(sc)});return __pfP}
-const APP_BUILD='2026.11.18-1806';
+const APP_BUILD='2026.12.16-0625';
 /* ---------- PDF export (self-contained writer, embedded Inter font) ---------- */
 const PDFC={blue:'#2F6FD6',green:'#2E9550',orange:'#E07B1F',purple:'#8356D1',red:'#D4483A',teal:'#179C9C',pink:'#D2508E',yellow:'#D9A400',gray:'#7D8896'};
 const PF={};
@@ -2570,6 +2576,14 @@ document.addEventListener('click',e=>{
     case 'pick-color':ui.colorCat=ui.colorCat===b.dataset.c?null:b.dataset.c;break;
     case 'set-color':state.catColors=state.catColors||{};state.catColors[b.dataset.c]=b.dataset.v;ui.colorCat=null;save();break;
     case 'newcat-cancel':ui.newCatFor=null;break;
+    case 'del-cat':ui.delCat=b.dataset.c;ui.delItem=null;break;
+    case 'del-cat-no':ui.delCat=null;break;
+    case 'del-cat-yes':{const c=b.dataset.c,ids=new Set(state.items.filter(i=>(i.cat||OTHER())===c).map(i=>i.id));
+      const snap=JSON.stringify({items:state.items,cats:state.cats,trips:state.trips.map(x=>({id:x.id,picks:x.picks,packed:x.packed}))});
+      state.items=state.items.filter(i=>!ids.has(i.id));state.cats=state.cats.filter(x=>x!==c);
+      state.trips.forEach(tr=>{Object.values(tr.picks).forEach(p=>{if(p)ids.forEach(k=>delete p[k])});ids.forEach(k=>delete tr.packed[k])});
+      ui.delCat=null;save();
+      showUndo(T.undoCatDel(c),()=>{const o=JSON.parse(snap);state.items=o.items;state.cats=o.cats;o.trips.forEach(bk=>{const x=state.trips.find(y=>y.id===bk.id);if(x){x.picks=bk.picks;x.packed=bk.packed}});save();render()});break}
     case 'del-item':ui.delItem=id;break;
     case 'del-item-no':ui.delItem=null;break;
     case 'del-item-yes':state.items=state.items.filter(i=>i.id!==id);state.trips.forEach(tr=>{Object.values(tr.picks).forEach(p=>{if(p)delete p[id]});delete tr.packed[id]});ui.delItem=null;save();break;
