@@ -1442,6 +1442,19 @@ body{background-image:linear-gradient(180deg,transparent 0,transparent 26%,rgba(
 .catdel-row .btn.ghost.danger-link{padding:6px 4px;font-size:14px;font-weight:600}
 .catdel-ask{margin:8px 10px 10px}
 :root:root .catdel-ask .btn.danger{background:var(--danger)!important;border-color:var(--danger)!important;color:#fff!important}
+#appMenuBtn{position:relative}
+#appMenuBtn.has-upd::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--danger);box-shadow:0 0 0 2px var(--bar,#000)}
+.am-upd.has{color:var(--sign-text,var(--sign));font-weight:700}
+.upd-card{display:flex;flex-direction:column;gap:12px;max-width:440px}
+.upd-card .modal-head{margin:0}
+.upd-msg{margin:0;font-size:16px;line-height:1.45;display:flex;align-items:center;gap:10px}
+.upd-ok{color:var(--ok)}
+.upd-how{margin:0;color:var(--muted);font-size:14.5px}
+.upd-notes summary{cursor:pointer;font-weight:600}
+.upd-notes pre{white-space:pre-wrap;font:13px/1.5 var(--f-body,inherit);margin:8px 0 0;max-height:200px;overflow:auto;color:var(--muted)}
+.upd-actions{gap:8px;flex-wrap:wrap}
+.upd-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--sign);animation:updspin .8s linear infinite;flex:none}
+@keyframes updspin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -1476,6 +1489,7 @@ body{background-image:linear-gradient(180deg,transparent 0,transparent 26%,rgba(
             <button type="button" role="radio" class="ps-nigella" data-act="palette" data-v="nigella" aria-checked="false"><i aria-hidden="true"></i><span class="ps-n"></span></button>
           </div></div>
         <button class="am-help" id="infoBtn" type="button" data-act="info" aria-haspopup="dialog"><span class="am-i" aria-hidden="true">i</span><span id="amHelp"></span></button>
+        <button class="am-help am-upd" id="updBtn" type="button" aria-haspopup="dialog" hidden><span class="am-i" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></span><span id="amUpd"></span></button>
       </div>
     </div>
   </div>
@@ -1483,6 +1497,7 @@ body{background-image:linear-gradient(180deg,transparent 0,transparent 26%,rgba(
 <main id="main"></main>
 <footer class="credit" id="credit"></footer>
 <div class="modal" id="funDlg" hidden></div>
+<div class="modal" id="updDlg" hidden></div>
 <div class="poster" id="poster" role="dialog" aria-modal="true" aria-label="Your attention is your currency" hidden><button type="button" class="poster-x" data-act="poster-close" aria-label="Close">✕</button><img alt="Photo" decoding="async"></div>
 <div class="undo-toast" id="undoToast" role="status" aria-live="polite" hidden><span></span><button type="button" id="undoBtn"></button></div>
 <button class="totop" id="toTop" type="button" aria-label="Back to top" title="Back to top"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
@@ -2147,7 +2162,7 @@ function readImport(file){
 
 let PDF_FONTS=null;
 let __pfP=null;function loadPdfFonts(){if(PDF_FONTS)return Promise.resolve();if(!__pfP)__pfP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='pdf-fonts.js';sc.onload=()=>{PDF_FONTS=window.PDF_FONTS;PDF_FONTS?ok():no()};sc.onerror=()=>{__pfP=null;no(new Error('pdf fonts'))};document.head.appendChild(sc)});return __pfP}
-const APP_BUILD='2026.12.16-0625';
+const APP_BUILD='2026.12.18-2040';
 /* ---------- PDF export (self-contained writer, embedded Inter font) ---------- */
 const PDFC={blue:'#2F6FD6',green:'#2E9550',orange:'#E07B1F',purple:'#8356D1',red:'#D4483A',teal:'#179C9C',pink:'#D2508E',yellow:'#D9A400',gray:'#7D8896'};
 const PF={};
@@ -2761,6 +2776,55 @@ fmtDateInputs();
 render();
 /* the intro tutorial no longer opens by itself on first start; it stays available from the help screen ("Show the tutorial") */
 connect();
+
+/* ---------- app only (Tauri): check GitHub for a newer version ---------- */
+(function(){
+  const TA=window.__TAURI__;if(!TA)return;
+  const REPO='I-vertalyot/packed',KEY='packed-upd-last',DAY=864e5;
+  const btn=document.getElementById('updBtn'),dlg=document.getElementById('updDlg'),mb=document.getElementById('appMenuBtn');
+  if(!btn||!dlg)return;btn.hidden=false;
+  const L=()=>lang()==='cs'?{check:'Zkontrolovat aktualizace',avail:v=>'Je dostupná aktualizace · v'+v,title:'Aktualizace',checking:'Hledám novou verzi…',latest:v=>'Máš nejnovější verzi ('+v+').',newer:(v,c)=>'Je k dispozici verze '+v+'. Ty máš '+c+'.',how:'Stáhni ji, otevři a nahraď stávající aplikaci. Tvoje cesty a inventář zůstanou.',dl:'Stáhnout',page:'Otevřít stránku vydání',err:'Nepodařilo se zkontrolovat. Jsi online?',again:'Zkusit znovu',close:'Zavřít',notes:'Co je nového'}
+    :{check:'Check for updates',avail:v=>'Update available · v'+v,title:'Updates',checking:'Looking for a new version…',latest:v=>'You have the latest version ('+v+').',newer:(v,c)=>'Version '+v+' is available. You have '+c+'.',how:'Download it, open it and replace the app you have. Your trips and inventory stay.',dl:'Download',page:'Open the release page',err:'Couldn’t check. Are you online?',again:'Try again',close:'Close',notes:'What’s new'};
+  let cur='',found=null;
+  const num=v=>String(v||'').replace(/^[^0-9]*/,'').split(/[.+-]/).slice(0,3).map(n=>parseInt(n,10)||0);
+  const newer=(a,b)=>{const x=num(a),y=num(b);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i]}return false};
+  async function getCur(){if(!cur){try{cur=await TA.app.getVersion()}catch(e){cur='0.0.0'}}return cur}
+  async function latest(){const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
+    if(!r.ok)throw new Error('http '+r.status);const j=await r.json();return {v:String(j.tag_name||'').replace(/^[^0-9]*/,''),page:j.html_url,notes:String(j.body||''),assets:j.assets||[]}}
+  function pick(assets){const ua=navigator.userAgent;
+    const want=/Android/i.test(ua)?[/\.apk$/i]:/Mac/i.test(ua)?[/\.dmg$/i]:/Windows/i.test(ua)?[/setup\.exe$/i,/\.msi$/i]:[/\.AppImage$/i,/\.deb$/i];
+    for(const w of want){const a=assets.find(x=>w.test(x.name));if(a)return a.browser_download_url}return ''}
+  function label(){const t=L();document.getElementById('amUpd').textContent=found?t.avail(found.v):t.check;btn.classList.toggle('has',!!found);mb.classList.toggle('has-upd',!!found)}
+  function close(){dlg.hidden=true;dlg.innerHTML=''}
+  function show(state){const t=L();
+    let body='';
+    if(state==='busy')body=`<p class="upd-msg"><span class="upd-spin" aria-hidden="true"></span>${esc(t.checking)}</p>`;
+    else if(state==='err')body=`<p class="upd-msg">${esc(t.err)}</p><div class="row upd-actions"><span class="spacer"></span><button type="button" class="btn" data-u="close">${esc(t.close)}</button><button type="button" class="btn primary" data-u="again">${esc(t.again)}</button></div>`;
+    else if(state==='ok')body=`<p class="upd-msg upd-ok">✓ ${esc(t.latest(cur))}</p><div class="row upd-actions"><span class="spacer"></span><button type="button" class="btn primary" data-u="close">${esc(t.close)}</button></div>`;
+    else{const dl=pick(found.assets);
+      body=`<p class="upd-msg"><b>${esc(t.newer(found.v,cur))}</b></p><p class="upd-how">${esc(t.how)}</p>${found.notes.trim()?`<details class="upd-notes"><summary>${esc(t.notes)}</summary><pre>${esc(found.notes.trim())}</pre></details>`:''}
+        <div class="row upd-actions"><button type="button" class="btn ghost" data-u="page">${esc(t.page)}</button><span class="spacer"></span><button type="button" class="btn primary" data-u="dl" data-href="${esc(dl||found.page)}">${esc(t.dl)}</button></div>`}
+    dlg.innerHTML=`<div class="modal-card upd-card" role="dialog" aria-modal="true" aria-labelledby="updT"><div class="row modal-head"><h2 id="updT">${esc(t.title)}</h2><span class="spacer"></span><button type="button" class="x" data-u="close" aria-label="${esc(t.close)}">✕</button></div>${body}</div>`;
+    dlg.hidden=false}
+  async function run(manual){
+    if(manual)show('busy');
+    try{const [c,l]=await Promise.all([getCur(),latest()]);try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}
+      found=l.v&&newer(l.v,c)?l:null;label();
+      if(manual)show(found?'new':'ok')}
+    catch(e){if(manual)show('err')}}
+  btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const m=document.getElementById('appMenu');if(m)m.hidden=true;mb.setAttribute('aria-expanded','false');run(true)});
+  dlg.addEventListener('click',e=>{const b=e.target.closest('[data-u]');
+    if(!b){if(e.target===dlg)close();return}
+    const u=b.dataset.u;
+    if(u==='close')close();else if(u==='again')run(true);
+    else if(u==='dl'){try{TA.opener.openUrl(b.dataset.href)}catch(_){}close()}
+    else if(u==='page'){try{TA.opener.openUrl(found.page)}catch(_){}}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.hidden)close()});
+  mb.addEventListener('click',label,true);
+  label();
+  let last=0;try{last=+localStorage.getItem(KEY)||0}catch(e){}
+  setTimeout(()=>{if(Date.now()-last>DAY)run(false)},4000);
+})();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){const had=!!navigator.serviceWorker.controller;let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;try{saveOnLeave()}catch(e){}location.reload()}});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update()}catch(e){}}).catch(()=>{})}
 })();
 </script>
