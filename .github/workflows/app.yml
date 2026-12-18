@@ -66,9 +66,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      # the Android SDK is already on GitHub's Ubuntu machines; just add the NDK
-      - name: Android NDK
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" > /dev/null
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
@@ -80,9 +77,10 @@ jobs:
         run: npm install
       - name: Build APK
         working-directory: tauri
-        env:
-          NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.0.12077973
+        # GitHub's Ubuntu machines already have the Android SDK and NDK installed
         run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          echo "Using NDK: $NDK_HOME"
           npx tauri android init --ci
           npx tauri android build --apk --debug
       - uses: actions/upload-artifact@v4
