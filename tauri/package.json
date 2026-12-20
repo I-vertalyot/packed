@@ -1,7 +1,7 @@
 {
   "name": "packed-app",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Packed packing list as a native app (Tauri 2)",
   "scripts": {
     "prepare-web": "node prepare-web.mjs",

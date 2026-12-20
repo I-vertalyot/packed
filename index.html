@@ -1455,6 +1455,7 @@ body{background-image:linear-gradient(180deg,transparent 0,transparent 26%,rgba(
 .upd-actions{gap:8px;flex-wrap:wrap}
 .upd-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--sign);animation:updspin .8s linear infinite;flex:none}
 @keyframes updspin{to{transform:rotate(360deg)}}
+.upd-err{margin:-4px 0 0;font:12px/1.4 var(--f-mono,monospace);color:var(--muted);overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -2162,7 +2163,7 @@ function readImport(file){
 
 let PDF_FONTS=null;
 let __pfP=null;function loadPdfFonts(){if(PDF_FONTS)return Promise.resolve();if(!__pfP)__pfP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='pdf-fonts.js';sc.onload=()=>{PDF_FONTS=window.PDF_FONTS;PDF_FONTS?ok():no()};sc.onerror=()=>{__pfP=null;no(new Error('pdf fonts'))};document.head.appendChild(sc)});return __pfP}
-const APP_BUILD='2026.12.18-2040';
+const APP_BUILD='2026.12.21-0040';
 /* ---------- PDF export (self-contained writer, embedded Inter font) ---------- */
 const PDFC={blue:'#2F6FD6',green:'#2E9550',orange:'#E07B1F',purple:'#8356D1',red:'#D4483A',teal:'#179C9C',pink:'#D2508E',yellow:'#D9A400',gray:'#7D8896'};
 const PF={};
@@ -2785,12 +2786,15 @@ connect();
   if(!btn||!dlg)return;btn.hidden=false;
   const L=()=>lang()==='cs'?{check:'Zkontrolovat aktualizace',avail:v=>'Je dostupná aktualizace · v'+v,title:'Aktualizace',checking:'Hledám novou verzi…',latest:v=>'Máš nejnovější verzi ('+v+').',newer:(v,c)=>'Je k dispozici verze '+v+'. Ty máš '+c+'.',how:'Stáhni ji, otevři a nahraď stávající aplikaci. Tvoje cesty a inventář zůstanou.',dl:'Stáhnout',page:'Otevřít stránku vydání',err:'Nepodařilo se zkontrolovat. Jsi online?',again:'Zkusit znovu',close:'Zavřít',notes:'Co je nového'}
     :{check:'Check for updates',avail:v=>'Update available · v'+v,title:'Updates',checking:'Looking for a new version…',latest:v=>'You have the latest version ('+v+').',newer:(v,c)=>'Version '+v+' is available. You have '+c+'.',how:'Download it, open it and replace the app you have. Your trips and inventory stay.',dl:'Download',page:'Open the release page',err:'Couldn’t check. Are you online?',again:'Try again',close:'Close',notes:'What’s new'};
-  let cur='',found=null;
+  let cur='',found=null,lastErr='';
   const num=v=>String(v||'').replace(/^[^0-9]*/,'').split(/[.+-]/).slice(0,3).map(n=>parseInt(n,10)||0);
   const newer=(a,b)=>{const x=num(a),y=num(b);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i]}return false};
   async function getCur(){if(!cur){try{cur=await TA.app.getVersion()}catch(e){cur='0.0.0'}}return cur}
-  async function latest(){const r=await fetch('https://api.github.com/repos/'+REPO+'/releases/latest',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
-    if(!r.ok)throw new Error('http '+r.status);const j=await r.json();return {v:String(j.tag_name||'').replace(/^[^0-9]*/,''),page:j.html_url,notes:String(j.body||''),assets:j.assets||[]}}
+  async function latest(){const url='https://api.github.com/repos/'+REPO+'/releases/latest';let r,e1='';
+    if(TA.http&&TA.http.fetch){try{r=await TA.http.fetch(url,{method:'GET',headers:{Accept:'application/vnd.github+json','User-Agent':'Packed-app'}})}catch(e){e1=String(e&&e.message||e)}}
+    if(!r){try{r=await fetch(url,{cache:'no-store',headers:{Accept:'application/vnd.github+json'}})}catch(e){throw new Error((e1?e1+' · ':'')+String(e&&e.message||e))}}
+    if(r.status===404)return {v:'',page:'',notes:'',assets:[]};
+    if(!r.ok)throw new Error('GitHub '+r.status);const j=await r.json();return {v:String(j.tag_name||'').replace(/^[^0-9]*/,''),page:j.html_url,notes:String(j.body||''),assets:j.assets||[]}}
   function pick(assets){const ua=navigator.userAgent;
     const want=/Android/i.test(ua)?[/\.apk$/i]:/Mac/i.test(ua)?[/\.dmg$/i]:/Windows/i.test(ua)?[/setup\.exe$/i,/\.msi$/i]:[/\.AppImage$/i,/\.deb$/i];
     for(const w of want){const a=assets.find(x=>w.test(x.name));if(a)return a.browser_download_url}return ''}
@@ -2799,7 +2803,7 @@ connect();
   function show(state){const t=L();
     let body='';
     if(state==='busy')body=`<p class="upd-msg"><span class="upd-spin" aria-hidden="true"></span>${esc(t.checking)}</p>`;
-    else if(state==='err')body=`<p class="upd-msg">${esc(t.err)}</p><div class="row upd-actions"><span class="spacer"></span><button type="button" class="btn" data-u="close">${esc(t.close)}</button><button type="button" class="btn primary" data-u="again">${esc(t.again)}</button></div>`;
+    else if(state==='err')body=`<p class="upd-msg">${esc(t.err)}</p>${lastErr?`<p class="upd-err">${esc(lastErr)}</p>`:''}<div class="row upd-actions"><span class="spacer"></span><button type="button" class="btn" data-u="close">${esc(t.close)}</button><button type="button" class="btn primary" data-u="again">${esc(t.again)}</button></div>`;
     else if(state==='ok')body=`<p class="upd-msg upd-ok">✓ ${esc(t.latest(cur))}</p><div class="row upd-actions"><span class="spacer"></span><button type="button" class="btn primary" data-u="close">${esc(t.close)}</button></div>`;
     else{const dl=pick(found.assets);
       body=`<p class="upd-msg"><b>${esc(t.newer(found.v,cur))}</b></p><p class="upd-how">${esc(t.how)}</p>${found.notes.trim()?`<details class="upd-notes"><summary>${esc(t.notes)}</summary><pre>${esc(found.notes.trim())}</pre></details>`:''}
@@ -2811,7 +2815,7 @@ connect();
     try{const [c,l]=await Promise.all([getCur(),latest()]);try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}
       found=l.v&&newer(l.v,c)?l:null;label();
       if(manual)show(found?'new':'ok')}
-    catch(e){if(manual)show('err')}}
+    catch(e){lastErr=String(e&&e.message||e).slice(0,160);if(manual)show('err')}}
   btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const m=document.getElementById('appMenu');if(m)m.hidden=true;mb.setAttribute('aria-expanded','false');run(true)});
   dlg.addEventListener('click',e=>{const b=e.target.closest('[data-u]');
     if(!b){if(e.target===dlg)close();return}
