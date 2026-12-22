@@ -1456,6 +1456,15 @@ body{background-image:linear-gradient(180deg,transparent 0,transparent 26%,rgba(
 .upd-spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--sign);animation:updspin .8s linear infinite;flex:none}
 @keyframes updspin{to{transform:rotate(360deg)}}
 .upd-err{margin:-4px 0 0;font:12px/1.4 var(--f-mono,monospace);color:var(--muted);overflow-wrap:anywhere}
+/* no colour dots anywhere: the colour shows on the category's edge and name */
+:root:root .dot,:root:root .colorbtn{display:none!important}
+:root:root .catdel-row{justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.cat-colors{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.cat-colors .cc-l{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cat-colors .swatches{padding:0;gap:7px}
+.cat-colors .sw{width:24px;height:24px;position:relative}
+.cat-colors .sw::after{content:"";position:absolute;inset:-6px}
+.cat-colors .sw[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -2076,7 +2085,7 @@ function viewPack(t){
 
 function viewInv(){
   const uses=id=>state.trips.filter(t=>Object.values(t.picks).some(p=>p&&p[id])).length;
-  const groups=byCat(state.items).map(([c,l])=>`<div class="cat cardcat${fold('inv',c)}" style="--cc:var(--c-${catColor(c)})"><h3 style="--cc:var(--c-${catColor(c)})"><button class="colorbtn" data-act="pick-color" data-c="${esc(c)}" aria-expanded="${ui.colorCat===c}" aria-label="${T.color}: ${esc(c)}" title="${T.color}">${dot(c)}</button>${foldBtn('inv',c,esc(c),T.nItems(l.length))}</h3>${ui.colorCat===c?swatches(c):''}${
+  const groups=byCat(state.items).map(([c,l])=>`<div class="cat cardcat${fold('inv',c)}" style="--cc:var(--c-${catColor(c)})"><h3 style="--cc:var(--c-${catColor(c)})">${foldBtn('inv',c,esc(c),T.nItems(l.length))}</h3>${
     l.slice().sort((a,b)=>cmp(a.name,b.name)).map(it=>{const u=uses(it.id);
       if(ui.delItem===it.id)return `<div class="confirm" style="margin-block:6px">${esc(T.delItemQ(it.name,u))} <span class="spacer"></span><button class="btn" data-act="del-item-no">${T.no}</button><button class="btn danger" data-act="del-item-yes" data-id="${it.id}">${T.del}</button></div>`;
       return `<div class="inv"><input class="inp rename" id="nm-${it.id}" data-id="${it.id}" value="${esc(it.name)}" aria-label="${T.name}">
@@ -2084,7 +2093,7 @@ function viewInv(){
         <button class="x" data-act="del-item" data-id="${it.id}" aria-label="${T.del} ${esc(it.name)}">×</button></div>
         ${ui.newCatFor===it.id?`<form class="newcat" data-id="${it.id}"><input class="inp" id="nc-${it.id}" name="newcat" required placeholder="${esc(T.newCatPh)}" autocomplete="off" aria-label="${esc(T.newCat)}"><button class="btn primary" type="submit">${T.ok}</button><button class="btn ghost" type="button" data-act="newcat-cancel">${T.cancel}</button></form>`:''}`}).join('')}${(()=>{const cu=new Set(l.map(it=>it.id)),tu=state.trips.filter(t=>Object.values(t.picks).some(p=>p&&Object.keys(p).some(k=>cu.has(k)))).length;
       return ui.delCat===c?`<div class="confirm catdel-ask">${esc(T.delCatQ(c,l.length,tu))} <span class="spacer"></span><button class="btn" data-act="del-cat-no">${T.no}</button><button class="btn danger" data-act="del-cat-yes" data-c="${esc(c)}">${T.del}</button></div>`
-      :`<div class="catdel-row"><button class="btn ghost danger-link" data-act="del-cat" data-c="${esc(c)}"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>${esc(T.delCat)}</button></div>`})()}</div>`).join('');
+      :`<div class="catdel-row"><div class="cat-colors"><span class="cc-l">${esc(T.color)}</span>${swatches(c)}</div><button class="btn ghost danger-link" data-act="del-cat" data-c="${esc(c)}"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>${esc(T.delCat)}</button></div>`})()}</div>`).join('');
   return `${ui.invClear?invClearModal():''}<div class="invhero"><div class="ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></div><div><h1>${T.inv}</h1><div class="meta">${T.things(state.items.length)} · ${T.catsN(new Set(state.items.map(i=>i.cat||OTHER())).size)}</div></div></div><p class="invsub">${esc(T.invSub)}</p>
     <section class="panel addpanel">
       <h2 class="pick-title">${T.addOrSearch}</h2>
@@ -2163,7 +2172,7 @@ function readImport(file){
 
 let PDF_FONTS=null;
 let __pfP=null;function loadPdfFonts(){if(PDF_FONTS)return Promise.resolve();if(!__pfP)__pfP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='pdf-fonts.js';sc.onload=()=>{PDF_FONTS=window.PDF_FONTS;PDF_FONTS?ok():no()};sc.onerror=()=>{__pfP=null;no(new Error('pdf fonts'))};document.head.appendChild(sc)});return __pfP}
-const APP_BUILD='2026.12.21-0040';
+const APP_BUILD='2026.12.22-2135';
 /* ---------- PDF export (self-contained writer, embedded Inter font) ---------- */
 const PDFC={blue:'#2F6FD6',green:'#2E9550',orange:'#E07B1F',purple:'#8356D1',red:'#D4483A',teal:'#179C9C',pink:'#D2508E',yellow:'#D9A400',gray:'#7D8896'};
 const PF={};
