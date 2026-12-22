@@ -1467,6 +1467,16 @@ body{background-image:linear-gradient(180deg,transparent 0,transparent 26%,rgba(
 .cat-colors .sw[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
 .imp-hint{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
 .upd-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.upd-bar i{display:block;height:100%;width:0;background:var(--sign);transition:width .2s}
+.am-sync{flex-direction:column;align-items:stretch;gap:6px}
+.am-syncbtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--rbtn,8px);background:none;color:var(--ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer;text-align:left}
+.am-syncbtn:disabled{opacity:.6;cursor:default}
+.am-sc{display:flex;align-items:center;gap:10px}
+.am-sw{width:40px;height:24px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.am-sw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.am-syncbtn[aria-checked="true"] .am-sw{background:var(--ok)}
+.am-syncbtn[aria-checked="true"] .am-sw i{transform:translateX(16px)}
+.am-sync-st{font-size:12.5px;line-height:1.4;color:var(--muted);padding:0 2px}
+.am-sync-st:empty{display:none}
 </style>
 </head>
 <body>
@@ -1500,6 +1510,7 @@ body{background-image:linear-gradient(180deg,transparent 0,transparent 26%,rgba(
             <button type="button" role="radio" class="ps-ocean" data-act="palette" data-v="ocean" aria-checked="false"><i aria-hidden="true"></i><span class="ps-n"></span></button>
             <button type="button" role="radio" class="ps-nigella" data-act="palette" data-v="nigella" aria-checked="false"><i aria-hidden="true"></i><span class="ps-n"></span></button>
           </div></div>
+        <div class="am-row am-sync" id="amSync" hidden><button type="button" class="am-syncbtn" id="syncBtn" role="switch" aria-checked="false"><span class="am-sc"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.2 4.5 4.5 0 0 0 7 18z"/></svg><span id="syncTxt"></span></span><span class="am-sw" aria-hidden="true"><i></i></span></button><span class="am-sync-st" id="syncSt"></span></div>
         <button class="am-help" id="infoBtn" type="button" data-act="info" aria-haspopup="dialog"><span class="am-i" aria-hidden="true">i</span><span id="amHelp"></span></button>
         <button class="am-help am-upd" id="updBtn" type="button" aria-haspopup="dialog" hidden><span class="am-i" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></span><span id="amUpd"></span></button>
       </div>
@@ -1510,6 +1521,7 @@ body{background-image:linear-gradient(180deg,transparent 0,transparent 26%,rgba(
 <footer class="credit" id="credit"></footer>
 <div class="modal" id="funDlg" hidden></div>
 <div class="modal" id="updDlg" hidden></div>
+<div class="modal" id="syncDlg" hidden></div>
 <div class="poster" id="poster" role="dialog" aria-modal="true" aria-label="Your attention is your currency" hidden><button type="button" class="poster-x" data-act="poster-close" aria-label="Close">✕</button><img alt="Photo" decoding="async"></div>
 <div class="undo-toast" id="undoToast" role="status" aria-live="polite" hidden><span></span><button type="button" id="undoBtn"></button></div>
 <button class="totop" id="toTop" type="button" aria-label="Back to top" title="Back to top"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
@@ -1724,6 +1736,7 @@ const stEl=document.getElementById('status');
 function setStatus(k){statusKey=k;stEl.className='status '+k;stEl.querySelector('span').textContent=T.st[k]}
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+  if(window.__syncSave)window.__syncSave();
   if(!docRef)return;
   setStatus('saving');clearTimeout(timer);timer=setTimeout(()=>{timer=null;flush()},600);
 }
@@ -2227,7 +2240,7 @@ async function xlsxRows(buf){const u8=new Uint8Array(buf),dv=new DataView(buf),d
 
 let PDF_FONTS=null;
 let __pfP=null;function loadPdfFonts(){if(PDF_FONTS)return Promise.resolve();if(!__pfP)__pfP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='pdf-fonts.js';sc.onload=()=>{PDF_FONTS=window.PDF_FONTS;PDF_FONTS?ok():no()};sc.onerror=()=>{__pfP=null;no(new Error('pdf fonts'))};document.head.appendChild(sc)});return __pfP}
-const APP_BUILD='2026.12.22-2310';
+const APP_BUILD='2026.12.22-2340';
 /* ---------- PDF export (self-contained writer, embedded Inter font) ---------- */
 const PDFC={blue:'#2F6FD6',green:'#2E9550',orange:'#E07B1F',purple:'#8356D1',red:'#D4483A',teal:'#179C9C',pink:'#D2508E',yellow:'#D9A400',gray:'#7D8896'};
 const PF={};
@@ -2842,6 +2855,64 @@ render();
 /* the intro tutorial no longer opens by itself on first start; it stays available from the help screen ("Show the tutorial") */
 connect();
 
+
+/* ---------- Mac app only: sync through iCloud Drive (iCloud Drive/Packed/packed-sync.json) ---------- */
+(function(){
+  const TA=window.__TAURI__;if(!TA||!TA.core||!(/Mac/.test(navigator.userAgent)||window.__PACKED_SYNC_ANY))return;
+  const inv=(c,a)=>TA.core.invoke(c,a),MK='packed-sync-meta';
+  let meta={on:false,dev:'',syncedAt:0,localAt:0,last:0};try{Object.assign(meta,JSON.parse(localStorage.getItem(MK)||'{}'))}catch(e){}
+  if(!meta.dev)meta.dev=Math.random().toString(36).slice(2,10);
+  const putMeta=()=>{try{localStorage.setItem(MK,JSON.stringify(meta))}catch(e){}};
+  const row=document.getElementById('amSync'),btn=document.getElementById('syncBtn'),dlg=document.getElementById('syncDlg');if(!row||!btn||!dlg)return;
+  let dir=null,applying=false,wT=null,busy=false,err='',note='';
+  const L=()=>lang()==='cs'?{lbl:'Synchronizace přes iCloud',on:'Zapnuto',off:'Vypnuto',none:'iCloud Drive není zapnutý. Zapni ho v Nastavení systému → [tvé jméno] → iCloud → iCloud Drive.',synced:t=>'Synchronizováno '+t,pulled:t=>'Aktualizováno z iCloudu '+t,dl:'iCloud stahuje data…',fail:'Synchronizace selhala',
+      qT:'iCloud už obsahuje data z Packed',q:(t,i)=>`Na iCloudu je ${t} ${csPl(t,'cesta','cesty','cest')} a ${i} ${csPl(i,'věc','věci','věcí')} z jiného Macu. Která data chceš používat?`,useCloud:'Použít data z iCloudu',useMine:'Použít data z tohoto Macu',cancel:'Zrušit',why:'Druhá verze se uloží jako záloha do iCloud Drive/Packed.'}
+    :{lbl:'Sync with iCloud',on:'On',off:'Off',none:'iCloud Drive is off. Turn it on in System Settings → [your name] → iCloud → iCloud Drive.',synced:t=>'Synced '+t,pulled:t=>'Updated from iCloud '+t,dl:'iCloud is downloading the data…',fail:'Sync failed',
+      qT:'iCloud already has Packed data',q:(t,i)=>`iCloud has ${t} ${enPl(t,'trip','trips')} and ${i} ${enPl(i,'item','items')} from another Mac. Which data do you want to use?`,useCloud:'Use the iCloud data',useMine:'Use this Mac’s data',cancel:'Cancel',why:'The other version is kept as a backup in iCloud Drive/Packed.'};
+  const hm=t=>new Date(t).toLocaleTimeString(lang()==='cs'?'cs-CZ':'en-GB',{hour:'2-digit',minute:'2-digit'});
+  function paint(){const t=L();row.hidden=false;document.getElementById('syncTxt').textContent=t.lbl;btn.setAttribute('aria-checked',String(!!(meta.on&&dir)));btn.disabled=!dir;
+    document.getElementById('syncSt').textContent=!dir?t.none:!meta.on?'':err==='downloading'?t.dl:err?t.fail+' · '+err:note?note:meta.last?t.synced(hm(meta.last)):''}
+  const pack=(at,st)=>JSON.stringify({type:'packed-sync',v:1,updatedAt:at,dev:meta.dev,state:st});
+  async function remote(){const t=await inv('icloud_read');if(!t)return null;const j=JSON.parse(t);return j&&j.type==='packed-sync'&&j.state?j:null}
+  async function write(at,backup){await inv('icloud_write',{data:pack(at,state),backup:backup||null});meta.syncedAt=at;meta.localAt=Math.max(meta.localAt,at);meta.last=Date.now();err='';note='';putMeta()}
+  function apply(r){const ns=sanitize(r.state);applying=true;try{state=ns;save();render()}finally{applying=false}
+    meta.syncedAt=meta.localAt=r.updatedAt;meta.last=Date.now();note=L().pulled(hm(meta.last));putMeta()}
+  async function settle(r){const dirty=meta.localAt>meta.syncedAt;
+    if(dirty&&meta.localAt>r.updatedAt){await write(meta.localAt,JSON.stringify(r))}
+    else{if(dirty)await inv('icloud_write',{data:JSON.stringify(r),backup:pack(meta.localAt,state)});apply(r)}}
+  async function sync(){if(!meta.on||!dir||busy)return;busy=true;
+    try{const r=await remote();
+      if(!r)await write(meta.localAt||Date.now());
+      else if(r.updatedAt>meta.syncedAt&&r.dev!==meta.dev)await settle(r);
+      else if(r.updatedAt>meta.syncedAt)meta.syncedAt=r.updatedAt;
+      if(meta.localAt>meta.syncedAt)await write(meta.localAt);
+      meta.last=Date.now();err='';putMeta()}
+    catch(e){err=String(e&&e.message||e).slice(0,80)}
+    finally{busy=false;paint()}}
+  window.__syncSave=()=>{if(applying||!meta.on||!dir)return;meta.localAt=Date.now();putMeta();clearTimeout(wT);wT=setTimeout(sync,1200)};
+  function ask(r){const t=L();
+    dlg.innerHTML=`<div class="modal-card upd-card" role="dialog" aria-modal="true" aria-labelledby="syncT"><div class="row modal-head"><h2 id="syncT">${esc(t.qT)}</h2><span class="spacer"></span><button type="button" class="x" data-s="cancel" aria-label="${esc(t.cancel)}">✕</button></div>
+      <p class="upd-msg">${esc(t.q((r.state.trips||[]).length,(r.state.items||[]).length))}</p><p class="upd-how">${esc(t.why)}</p>
+      <div class="row upd-actions"><button type="button" class="btn" data-s="mine">${esc(t.useMine)}</button><span class="spacer"></span><button type="button" class="btn primary" data-s="cloud">${esc(t.useCloud)}</button></div></div>`;
+    dlg.hidden=false;
+    dlg.onclick=async e=>{const b=e.target.closest('[data-s]');if(!b){if(e.target===dlg){dlg.hidden=true}return}
+      dlg.hidden=true;const k=b.dataset.s;if(k==='cancel')return;
+      meta.on=true;putMeta();
+      try{if(k==='cloud'){await inv('icloud_write',{data:JSON.stringify(r),backup:pack(Date.now(),state)});apply(r)}
+        else await write(Date.now(),JSON.stringify(r))}
+      catch(e2){err=String(e2&&e2.message||e2).slice(0,80)}paint()}}
+  async function turnOn(){try{dir=await inv('icloud_status')}catch(e){dir=null}if(!dir){paint();return}
+    let r=null;try{r=await remote()}catch(e){err=String(e&&e.message||e);paint();return}
+    const mine=state.items.length||state.trips.length;
+    if(r&&r.dev!==meta.dev&&mine){const m=document.getElementById('appMenu');if(m)m.hidden=true;ask(r);return}
+    meta.on=true;putMeta();if(r&&r.dev!==meta.dev)apply(r);else await write(Date.now());paint()}
+  btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(meta.on){meta.on=false;note='';err='';putMeta();paint()}else turnOn()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.hidden)dlg.hidden=true});
+  document.getElementById('appMenuBtn').addEventListener('click',paint,true);
+  addEventListener('focus',sync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+  setInterval(()=>{if(document.visibilityState==='visible')sync()},30000);
+  (async()=>{try{dir=await inv('icloud_status')}catch(e){dir=null}paint();sync()})();
+})();
 /* ---------- app only (Tauri): check GitHub for a newer version ---------- */
 (function(){
   const TA=window.__TAURI__;if(!TA)return;

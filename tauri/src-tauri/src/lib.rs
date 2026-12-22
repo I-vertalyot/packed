@@ -1,5 +1,7 @@
 /// Packed as a native app: the web app runs in the system web view,
 /// Rust adds opening links outside, the save dialog and writing files.
+mod icloud;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -14,6 +16,11 @@ pub fn run() {
             _app.handle().plugin(tauri_plugin_updater::Builder::new().build())?;
             Ok(())
         })
+        .invoke_handler(tauri::generate_handler![
+            icloud::icloud_status,
+            icloud::icloud_read,
+            icloud::icloud_write
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Packed");
 }
