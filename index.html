@@ -1465,6 +1465,7 @@ body{background-image:linear-gradient(180deg,transparent 0,transparent 26%,rgba(
 .cat-colors .sw{width:24px;height:24px;position:relative}
 .cat-colors .sw::after{content:"";position:absolute;inset:-6px}
 .cat-colors .sw[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
+.imp-hint{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1576,7 +1577,7 @@ const L={
   dlBackup:'Stáhnout celou zálohu',ulBackup:'Importovat inventář',
   importQ:(i,t)=>`Nahrát zálohu (${i} věcí, ${t} cest)? Současná data se přepíšou.`,upload:'Nahrát',
   imported:'Záloha nahrána.',noDl:'Stahování souborů tady není dostupné.',dlDone:'Záloha stažena.',dlFail:'Zálohu se nepodařilo stáhnout.',
-  badFile:'Tenhle soubor není záloha z aplikace Packed.',fileName:'packed-zaloha-',appName:'Packed',piecesPacked:'Sbalené kusy',palLabel:'Barvy',palLantern:'Lucerna',palOcean:'Oceán',palNigella:'Nigella',mLang:'Jazyk',mTheme:'Vzhled',mDark:'Tmavý',mLight:'Světlý',mSettings:'Nastavení',showMore:'Zobrazit více',showLess:'Zobrazit méně',edit:'Upravit',saveChanges:'Uložit změny',saveAnyway:'Přesto uložit',editNote:'Věci se při změně termínu přesunou podle pořadí dnů: 1. den zůstane 1. dnem.',shortenWarn:n=>`Cesta se zkrátí a ${n} ${csPl(n,'den','dny','dní')} na konci se smaže i s vybranými věcmi. Klikni na „Přesto uložit“.`,moveTo:'Přesunout do kategorie',newCat:'Nová kategorie',newCatOpt:'+ Nová kategorie…',newCatPh:'Název nové kategorie',ok:'OK',collapseAll:'Sbalit vše',expandAll:'Rozbalit vše',nPicked:(a,b)=>`${a}/${b}`,nPacked:(a,b)=>`${a}/${b}`,nItems:n=>String(n),toLight:'Přepnout na světlý vzhled',toDark:'Přepnout na tmavý vzhled',madeBy:'Made by',
+  badFile:'Tenhle soubor se nepodařilo přečíst.',badList:'V souboru nejsou žádné věci.',badXls:'Starý formát .xls neumím – ulož tabulku jako .xlsx nebo .csv.',importHint:'Můžeš nahrát i seznam v .txt nebo tabulku .xlsx: jedna věc na řádek, řádek končící „:“ začíná kategorii; v tabulce sloupec A = věc, B = kategorie.',fileName:'packed-zaloha-',appName:'Packed',piecesPacked:'Sbalené kusy',palLabel:'Barvy',palLantern:'Lucerna',palOcean:'Oceán',palNigella:'Nigella',mLang:'Jazyk',mTheme:'Vzhled',mDark:'Tmavý',mLight:'Světlý',mSettings:'Nastavení',showMore:'Zobrazit více',showLess:'Zobrazit méně',edit:'Upravit',saveChanges:'Uložit změny',saveAnyway:'Přesto uložit',editNote:'Věci se při změně termínu přesunou podle pořadí dnů: 1. den zůstane 1. dnem.',shortenWarn:n=>`Cesta se zkrátí a ${n} ${csPl(n,'den','dny','dní')} na konci se smaže i s vybranými věcmi. Klikni na „Přesto uložit“.`,moveTo:'Přesunout do kategorie',newCat:'Nová kategorie',newCatOpt:'+ Nová kategorie…',newCatPh:'Název nové kategorie',ok:'OK',collapseAll:'Sbalit vše',expandAll:'Rozbalit vše',nPicked:(a,b)=>`${a}/${b}`,nPacked:(a,b)=>`${a}/${b}`,nItems:n=>String(n),toLight:'Přepnout na světlý vzhled',toDark:'Přepnout na tmavý vzhled',madeBy:'Made by',
   pdfBtn:'Stáhnout PDF',share:'Sdílet seznam',shareTitle:'Sdílet balicí seznam',shareSys:'Sdílet…',shareSysSub:'AirDrop, Zprávy a další aplikace',email:'E-mail',copyText:'Kopírovat text',copied:'Zkopírováno ✓',shareMade:'Vytvořeno v aplikaci Packed',pdfLabel:'BALICÍ SEZNAM',pdfPacked:(d,t)=>`sbaleno ${d} z ${t}`,pdfList:'Co zabalit',pdfByDay:'Po dnech',pdfDone:'PDF staženo.',pdfFail:'PDF se nepodařilo vytvořit.',coffee:'Buy me a Lamborghini',
   info:'Nápověda',helpTitle:'Jak používat Packed',close:'Rozumím',helpLinks:'Ťukni na krok a jsi rovnou tam.',
   help:[['Inventář','Přidej do inventáře věci, které běžně bereš.'],
@@ -1628,7 +1629,7 @@ const L={
   dlBackup:'Download full backup',ulBackup:'Import inventory',
   importQ:(i,t)=>`Upload backup (${i} items, ${t} trips)? Your current data will be replaced.`,upload:'Upload',
   imported:'Backup uploaded.',noDl:'File downloads aren’t available here.',dlDone:'Backup downloaded.',dlFail:'Couldn’t download the backup.',
-  badFile:'This file isn’t a Packed backup.',fileName:'packed-backup-',appName:'Packed',piecesPacked:'Pieces packed',palLabel:'Colours',palLantern:'Lantern',palOcean:'Ocean',palNigella:'Nigella',mLang:'Language',mTheme:'Appearance',mDark:'Dark',mLight:'Light',mSettings:'Settings',showMore:'Show more',showLess:'Show less',edit:'Edit',saveChanges:'Save changes',saveAnyway:'Save anyway',editNote:'If you change the dates, your plan moves with the day order: day 1 stays day 1.',shortenWarn:n=>`The trip gets shorter: ${n} ${enPl(n,'day','days')} at the end will be removed with their items. Tap “Save anyway” to continue.`,moveTo:'Move to category',newCat:'New category',newCatOpt:'+ New category…',newCatPh:'New category name',ok:'OK',collapseAll:'Collapse all',expandAll:'Expand all',nPicked:(a,b)=>`${a}/${b}`,nPacked:(a,b)=>`${a}/${b}`,nItems:n=>String(n),toLight:'Switch to light mode',toDark:'Switch to dark mode',madeBy:'Made by',
+  badFile:'Couldn’t read this file.',badList:'No items found in this file.',badXls:'The old .xls format can’t be read – save the sheet as .xlsx or .csv.',importHint:'You can also load a list from a .txt or an .xlsx sheet: one item per line, a line ending with “:” starts a category; in a sheet, column A = item, B = category.',fileName:'packed-backup-',appName:'Packed',piecesPacked:'Pieces packed',palLabel:'Colours',palLantern:'Lantern',palOcean:'Ocean',palNigella:'Nigella',mLang:'Language',mTheme:'Appearance',mDark:'Dark',mLight:'Light',mSettings:'Settings',showMore:'Show more',showLess:'Show less',edit:'Edit',saveChanges:'Save changes',saveAnyway:'Save anyway',editNote:'If you change the dates, your plan moves with the day order: day 1 stays day 1.',shortenWarn:n=>`The trip gets shorter: ${n} ${enPl(n,'day','days')} at the end will be removed with their items. Tap “Save anyway” to continue.`,moveTo:'Move to category',newCat:'New category',newCatOpt:'+ New category…',newCatPh:'New category name',ok:'OK',collapseAll:'Collapse all',expandAll:'Expand all',nPicked:(a,b)=>`${a}/${b}`,nPacked:(a,b)=>`${a}/${b}`,nItems:n=>String(n),toLight:'Switch to light mode',toDark:'Switch to dark mode',madeBy:'Made by',
   pdfBtn:'Download PDF',share:'Share list',shareTitle:'Share packing list',shareSys:'Share…',shareSysSub:'AirDrop, Messages and other apps',email:'Email',copyText:'Copy text',copied:'Copied ✓',shareMade:'Made with Packed',pdfLabel:'PACKING LIST',pdfPacked:(d,t)=>`${d} of ${t} packed`,pdfList:'What to pack',pdfByDay:'Day by day',pdfDone:'PDF downloaded.',pdfFail:'Couldn’t create the PDF.',coffee:'Buy me a Lamborghini',
   info:'Help',helpTitle:'How to use Packed',close:'Got it',helpLinks:'Tap any step to go straight there.',
   help:[['Inventory','Add to inventory things you usually take.'],
@@ -2113,7 +2114,8 @@ function viewInv(){
       <h2>${T.backup}</h2>
       <p class="note">${esc(T.invXNote)}</p>
       <div class="row"><button class="btn primary" data-act="export-inv">${T.invExp}</button><button class="btn" data-act="export-inv-send"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>${T.invSend}</button><button class="btn" data-act="import-pick">${T.ulBackup}</button>
-        <input type="file" id="importFile" accept=".json,.txt,application/json,text/plain" hidden></div>
+        <input type="file" id="importFile" accept=".json,.txt,.csv,.tsv,.xlsx,application/json,text/plain,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></div>
+      <p class="imp-hint">${esc(T.importHint)}</p>
       ${pendingInv?(()=>{const n=invNew(pendingInv).length,k=pendingInv.items.length-n;return `<div class="confirm">${esc(T.invQ(n,k))} <span class="spacer"></span><button class="btn" data-act="inv-no">${T.cancel}</button><button class="btn primary" data-act="inv-yes">${T.add}</button></div>`})():''}
       <p class="note">${esc(T.backupNote)}</p>
       <div class="row"><button class="btn" data-act="export">${T.dlBackup}</button></div>
@@ -2162,17 +2164,69 @@ async function exportBackup(inv){
   render();
 }
 function readImport(file){
+  const nm=(file&&file.name||'').toLowerCase();
+  const done=d=>{pendingImport=null;if(d&&d.items.length&&invNew(d).length){pendingInv=d;ui.importMsg=''}else{pendingInv=null;ui.importMsg=d&&d.items.length?'invNothing':'badList'}render()};
+  if(/\.xlsx$/.test(nm)){file.arrayBuffer().then(xlsxRows).then(sh=>done(listInv(sh))).catch(()=>{pendingImport=null;pendingInv=null;ui.importMsg='badFile';render()});return}
+  if(/\.xls$/.test(nm)){pendingImport=null;pendingInv=null;ui.importMsg='badXls';render();return}
   const r=new FileReader();
-  r.onload=()=>{try{const d=JSON.parse(r.result);
+  r.onload=()=>{const txt=String(r.result||'').replace(/^\uFEFF/,'');let d=null;
+    try{d=JSON.parse(txt)}catch(e){d=null}
+    try{
       if(d&&d.type==='sbaleno-inventory'&&Array.isArray(d.items)){pendingImport=null;if(invNew(d).length){pendingInv=d;ui.importMsg=''}else{pendingInv=null;ui.importMsg='invNothing'}}
-      else{if(!d||!Array.isArray(d.items)||!Array.isArray(d.trips))throw 0;pendingImport=sanitize(d);pendingInv=null;ui.importMsg=''}}
+      else if(d&&Array.isArray(d.items)&&Array.isArray(d.trips)){pendingImport=sanitize(d);pendingInv=null;ui.importMsg=''}
+      else if(d){throw 0}
+      else{done(listInv([{name:'',rows:textRows(txt,nm)}]));return}}
     catch(e){pendingImport=null;pendingInv=null;ui.importMsg='badFile'}render()};
   r.readAsText(file);
 }
+/* ---------- plain lists (.txt/.csv) and spreadsheets (.xlsx) → inventory ---------- */
+function textRows(txt,nm){const lines=txt.split(/\r?\n/).filter(l=>l.trim());
+  const share=ch=>lines.filter(l=>l.includes(ch)).length/Math.max(1,lines.length);
+  const d=share('\t')>=.6?'\t':(/\.(csv|tsv)$/.test(nm)?(share(';')>=.6?';':(share(',')>=.6?',':'')):'');
+  if(!d)return lines.map(l=>[l]);
+  return lines.map(l=>{const out=[];let cur='',q=false;for(let i=0;i<l.length;i++){const ch=l[i];if(q){if(ch==='"'){if(l[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===d){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out})}
+function cleanItem(t){return String(t==null?'':t).replace(/^\s*(?:[-*•–·▪◦►▸✓✔☐☑□■]|\[[ xX✓]?\]|\d+[.)])\s*/,'').replace(/^\s*\d+\s*[x×]\s+/i,'').replace(/\s+[x×]\s*\d+\s*$/i,'').replace(/\s+/g,' ').trim().slice(0,80)}
+function listInv(sheets){const items=[],cats=[];
+  const known=new Map(state.cats.map(c=>[c.toLowerCase(),c]));
+  const catName=c=>{c=cleanItem(c).replace(/[:：]\s*$/,'').replace(/^#+\s*/,'').replace(/^\[(.*)\]$/,'$1').trim();if(!c)return '';const k=c.toLowerCase();if(!known.has(k)){known.set(k,c);cats.push(c)}return known.get(k)};
+  const head=/^(item|items|name|thing|things|věc|věci|vec|veci|název|nazev|položka|polozka|předmět)$/i,headC=/^(category|categories|cat|group|kategorie|skupina)$/i;
+  const add=(n,c)=>{n=cleanItem(n);if(!n||n.length<1)return;items.push({name:n,cat:c||OTHER()})};
+  sheets.forEach(sh=>{const rows=sh.rows.map(r=>r.map(v=>String(v==null?'':v).trim())).filter(r=>r.some(Boolean));if(!rows.length)return;
+    let ni=0,ci=1,start=0;const h=rows[0].map(v=>v.toLowerCase());
+    if(h.some(v=>head.test(v))||h.some(v=>headC.test(v))){ni=Math.max(0,h.findIndex(v=>head.test(v)));ci=h.findIndex(v=>headC.test(v));if(ni===ci)ni=ci===0?1:0;start=1}
+    const twoCol=ci>=0&&rows.slice(start).some(r=>(r[ci]||'').length);
+    const shCat=/^(sheet|list|hárok|hoja|tabelle|feuille|foglio)\s*\d*$/i.test(sh.name||'')||!sh.name?'':catName(sh.name);
+    let cur=shCat;
+    rows.slice(start).forEach(r=>{const a=r[ni]||'';
+      if(twoCol){if(a)add(a,catName(r[ci]||'')||shCat);return}
+      const m=a.match(/^([^:：]{1,40})[:：]\s*(.*)$/);
+      if(/^#+\s*\S/.test(a)||/^\[[^\]]+\]$/.test(a)){cur=catName(a);return}
+      if(m&&!m[2]){cur=catName(m[1]);return}
+      if(m&&m[2]&&/[,;]/.test(m[2])){const c=catName(m[1]);m[2].split(/[,;]/).forEach(x=>add(x,c));return}
+      add(a,cur)})});
+  return {type:'sbaleno-inventory',v:1,cats,items}}
+async function xlsxRows(buf){const u8=new Uint8Array(buf),dv=new DataView(buf),dec=new TextDecoder();
+  let e=-1;for(let i=u8.length-22;i>=Math.max(0,u8.length-65558);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}if(e<0)throw new Error('zip');
+  const files={};let p=dv.getUint32(e+16,true);for(let k=0,n=dv.getUint16(e+10,true);k<n;k++){if(dv.getUint32(p,true)!==0x02014b50)break;
+    const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);files[dec.decode(u8.subarray(p+46,p+46+nl))]={m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),o:dv.getUint32(p+42,true)};p+=46+nl+xl+cl}
+  const read=async n=>{const f=files[n];if(!f)return null;const a=f.o+30+dv.getUint16(f.o+26,true)+dv.getUint16(f.o+28,true),data=u8.slice(a,a+f.cs);
+    if(f.m===0)return dec.decode(data);const out=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();return dec.decode(out)};
+  const xml=t=>new DOMParser().parseFromString(t,'application/xml'),tags=(d,n)=>Array.from(d.getElementsByTagName(n));
+  const ssT=await read('xl/sharedStrings.xml'),ss=ssT?tags(xml(ssT),'si').map(si=>tags(si,'t').map(t=>t.textContent).join('')):[];
+  const wb=xml(await read('xl/workbook.xml')||'<w/>'),relT=await read('xl/_rels/workbook.xml.rels'),rels={};
+  if(relT)tags(xml(relT),'Relationship').forEach(r=>rels[r.getAttribute('Id')]=r.getAttribute('Target'));
+  let sheets=tags(wb,'sheet').map(sh=>{const id=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');let t=rels[id]||'';t=t.replace(/^\/?xl\//,'').replace(/^\//,'');return {name:sh.getAttribute('name')||'',path:t?'xl/'+t:''}}).filter(x=>x.path);
+  if(!sheets.length)sheets=Object.keys(files).filter(f=>/^xl\/worksheets\/sheet\d+\.xml$/.test(f)).sort().map(f=>({name:'',path:f}));
+  const colIx=r=>{const m=/^([A-Z]+)/.exec(r||'');if(!m)return -1;let n=0;for(const ch of m[1])n=n*26+ch.charCodeAt(0)-64;return n-1};
+  const out=[];for(const sh of sheets){const t=await read(sh.path);if(!t)continue;const rows=[];
+    tags(xml(t),'row').forEach(rw=>{const row=[];let auto=0;tags(rw,'c').forEach(c=>{let ix=colIx(c.getAttribute('r'));if(ix<0)ix=auto;auto=ix+1;const ty=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];
+      let val=ty==='s'?(ss[+(v&&v.textContent)]||''):ty==='inlineStr'?tags(c,'t').map(x=>x.textContent).join(''):(v?v.textContent:'');row[ix]=val});rows.push(row)});
+    out.push({name:sh.name,rows})}
+  return out}
 
 let PDF_FONTS=null;
 let __pfP=null;function loadPdfFonts(){if(PDF_FONTS)return Promise.resolve();if(!__pfP)__pfP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='pdf-fonts.js';sc.onload=()=>{PDF_FONTS=window.PDF_FONTS;PDF_FONTS?ok():no()};sc.onerror=()=>{__pfP=null;no(new Error('pdf fonts'))};document.head.appendChild(sc)});return __pfP}
-const APP_BUILD='2026.12.22-2135';
+const APP_BUILD='2026.12.22-2250';
 /* ---------- PDF export (self-contained writer, embedded Inter font) ---------- */
 const PDFC={blue:'#2F6FD6',green:'#2E9550',orange:'#E07B1F',purple:'#8356D1',red:'#D4483A',teal:'#179C9C',pink:'#D2508E',yellow:'#D9A400',gray:'#7D8896'};
 const PF={};
