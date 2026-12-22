@@ -33,6 +33,7 @@
           "url": "https://api.github.com/*"
         }
       ]
-    }
+    },
+    "process:allow-restart"
   ]
 }

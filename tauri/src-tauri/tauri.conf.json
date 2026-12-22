@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Packed",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "identifier": "com.ivertalyot.packed",
   "build": {
     "frontendDist": "../www",
@@ -39,6 +39,15 @@
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDZENTk4NUU5RDY5MkMzRjUKUldUMXc1TFc2WVZaYlNRNTRlRUcxT3FDc1FFUkNTMEt0UlVNN24zYzZjU1V2THVTVjBSWkQ1YjgK",
+      "endpoints": [
+        "https://github.com/I-vertalyot/packed/releases/latest/download/latest.json"
+      ]
+    }
   }
 }

@@ -1466,6 +1466,7 @@ body{background-image:linear-gradient(180deg,transparent 0,transparent 26%,rgba(
 .cat-colors .sw::after{content:"";position:absolute;inset:-6px}
 .cat-colors .sw[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
 .imp-hint{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.upd-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.upd-bar i{display:block;height:100%;width:0;background:var(--sign);transition:width .2s}
 </style>
 </head>
 <body>
@@ -2226,7 +2227,7 @@ async function xlsxRows(buf){const u8=new Uint8Array(buf),dv=new DataView(buf),d
 
 let PDF_FONTS=null;
 let __pfP=null;function loadPdfFonts(){if(PDF_FONTS)return Promise.resolve();if(!__pfP)__pfP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='pdf-fonts.js';sc.onload=()=>{PDF_FONTS=window.PDF_FONTS;PDF_FONTS?ok():no()};sc.onerror=()=>{__pfP=null;no(new Error('pdf fonts'))};document.head.appendChild(sc)});return __pfP}
-const APP_BUILD='2026.12.22-2250';
+const APP_BUILD='2026.12.22-2310';
 /* ---------- PDF export (self-contained writer, embedded Inter font) ---------- */
 const PDFC={blue:'#2F6FD6',green:'#2E9550',orange:'#E07B1F',purple:'#8356D1',red:'#D4483A',teal:'#179C9C',pink:'#D2508E',yellow:'#D9A400',gray:'#7D8896'};
 const PF={};
@@ -2847,8 +2848,8 @@ connect();
   const REPO='I-vertalyot/packed',KEY='packed-upd-last',DAY=864e5;
   const btn=document.getElementById('updBtn'),dlg=document.getElementById('updDlg'),mb=document.getElementById('appMenuBtn');
   if(!btn||!dlg)return;btn.hidden=false;
-  const L=()=>lang()==='cs'?{check:'Zkontrolovat aktualizace',avail:v=>'Je dostupná aktualizace · v'+v,title:'Aktualizace',checking:'Hledám novou verzi…',latest:v=>'Máš nejnovější verzi ('+v+').',newer:(v,c)=>'Je k dispozici verze '+v+'. Ty máš '+c+'.',how:'Stáhni ji, otevři a nahraď stávající aplikaci. Tvoje cesty a inventář zůstanou.',dl:'Stáhnout',page:'Otevřít stránku vydání',err:'Nepodařilo se zkontrolovat. Jsi online?',again:'Zkusit znovu',close:'Zavřít',notes:'Co je nového'}
-    :{check:'Check for updates',avail:v=>'Update available · v'+v,title:'Updates',checking:'Looking for a new version…',latest:v=>'You have the latest version ('+v+').',newer:(v,c)=>'Version '+v+' is available. You have '+c+'.',how:'Download it, open it and replace the app you have. Your trips and inventory stay.',dl:'Download',page:'Open the release page',err:'Couldn’t check. Are you online?',again:'Try again',close:'Close',notes:'What’s new'};
+  const L=()=>lang()==='cs'?{check:'Zkontrolovat aktualizace',avail:v=>'Je dostupná aktualizace · v'+v,title:'Aktualizace',checking:'Hledám novou verzi…',latest:v=>'Máš nejnovější verzi ('+v+').',newer:(v,c)=>'Je k dispozici verze '+v+'. Ty máš '+c+'.',how:'Stáhni ji, otevři a nahraď stávající aplikaci. Tvoje cesty a inventář zůstanou.',dl:'Stáhnout',page:'Otevřít stránku vydání',err:'Nepodařilo se zkontrolovat. Jsi online?',now:'Aktualizovat hned',how1:'Jedním klepnutím: Packed stáhne aktualizaci, nainstaluje ji a restartuje se. Tvoje cesty a inventář zůstanou.',getting:p=>'Stahuji aktualizaci…'+(p?' '+p+' %':''),restarting:'Instaluji a restartuji…',ierr:'Aktualizaci se nepodařilo nainstalovat.',again:'Zkusit znovu',close:'Zavřít',notes:'Co je nového'}
+    :{check:'Check for updates',avail:v=>'Update available · v'+v,title:'Updates',checking:'Looking for a new version…',latest:v=>'You have the latest version ('+v+').',newer:(v,c)=>'Version '+v+' is available. You have '+c+'.',how:'Download it, open it and replace the app you have. Your trips and inventory stay.',dl:'Download',page:'Open the release page',err:'Couldn’t check. Are you online?',now:'Update now',how1:'One click: Packed downloads the update, installs it and restarts. Your trips and inventory stay.',getting:p=>'Downloading the update…'+(p?' '+p+' %':''),restarting:'Installing and restarting…',ierr:'The update couldn’t be installed.',again:'Try again',close:'Close',notes:'What’s new'};
   let cur='',found=null,lastErr='';
   const num=v=>String(v||'').replace(/^[^0-9]*/,'').split(/[.+-]/).slice(0,3).map(n=>parseInt(n,10)||0);
   const newer=(a,b)=>{const x=num(a),y=num(b);for(let i=0;i<3;i++){if(x[i]!==y[i])return x[i]>y[i]}return false};
@@ -2868,9 +2869,11 @@ connect();
     if(state==='busy')body=`<p class="upd-msg"><span class="upd-spin" aria-hidden="true"></span>${esc(t.checking)}</p>`;
     else if(state==='err')body=`<p class="upd-msg">${esc(t.err)}</p>${lastErr?`<p class="upd-err">${esc(lastErr)}</p>`:''}<div class="row upd-actions"><span class="spacer"></span><button type="button" class="btn" data-u="close">${esc(t.close)}</button><button type="button" class="btn primary" data-u="again">${esc(t.again)}</button></div>`;
     else if(state==='ok')body=`<p class="upd-msg upd-ok">✓ ${esc(t.latest(cur))}</p><div class="row upd-actions"><span class="spacer"></span><button type="button" class="btn primary" data-u="close">${esc(t.close)}</button></div>`;
-    else{const dl=pick(found.assets);
-      body=`<p class="upd-msg"><b>${esc(t.newer(found.v,cur))}</b></p><p class="upd-how">${esc(t.how)}</p>${found.notes.trim()?`<details class="upd-notes"><summary>${esc(t.notes)}</summary><pre>${esc(found.notes.trim())}</pre></details>`:''}
-        <div class="row upd-actions"><button type="button" class="btn ghost" data-u="page">${esc(t.page)}</button><span class="spacer"></span><button type="button" class="btn primary" data-u="dl" data-href="${esc(dl||found.page)}">${esc(t.dl)}</button></div>`}
+    else if(state==='get')body=`<p class="upd-msg"><span class="upd-spin" aria-hidden="true"></span><span id="updProg">${esc(t.getting(0))}</span></p><div class="upd-bar"><i id="updBar"></i></div>`;
+    else if(state==='restart')body=`<p class="upd-msg"><span class="upd-spin" aria-hidden="true"></span>${esc(t.restarting)}</p>`;
+    else{const dl=pick(found.assets),one=!!(TA.updater&&TA.updater.check);
+      body=`<p class="upd-msg"><b>${esc(t.newer(found.v,cur))}</b></p><p class="upd-how">${esc(one?t.how1:t.how)}</p>${found.notes.trim()?`<details class="upd-notes"><summary>${esc(t.notes)}</summary><pre>${esc(found.notes.trim())}</pre></details>`:''}
+        <div class="row upd-actions">${one?`<button type="button" class="btn ghost" data-u="dl" data-href="${esc(dl||found.page)}">${esc(t.dl)}</button><span class="spacer"></span><button type="button" class="btn primary" data-u="now">${esc(t.now)}</button>`:`<button type="button" class="btn ghost" data-u="page">${esc(t.page)}</button><span class="spacer"></span><button type="button" class="btn primary" data-u="dl" data-href="${esc(dl||found.page)}">${esc(t.dl)}</button>`}</div>`}
     dlg.innerHTML=`<div class="modal-card upd-card" role="dialog" aria-modal="true" aria-labelledby="updT"><div class="row modal-head"><h2 id="updT">${esc(t.title)}</h2><span class="spacer"></span><button type="button" class="x" data-u="close" aria-label="${esc(t.close)}">✕</button></div>${body}</div>`;
     dlg.hidden=false}
   async function run(manual){
@@ -2879,11 +2882,21 @@ connect();
       found=l.v&&newer(l.v,c)?l:null;label();
       if(manual)show(found?'new':'ok')}
     catch(e){lastErr=String(e&&e.message||e).slice(0,160);if(manual)show('err')}}
+  async function install(){const t=L();show('get');
+    try{const up=await TA.updater.check();
+      if(!up){lastErr='No signed update for this computer yet.';show('err');return}
+      let total=0,got=0;
+      await up.downloadAndInstall(ev=>{if(ev.event==='Started')total=(ev.data&&ev.data.contentLength)||0;
+        else if(ev.event==='Progress'){got+=(ev.data&&ev.data.chunkLength)||0;const pc=total?Math.min(100,Math.round(got*100/total)):0,a=document.getElementById('updProg'),b=document.getElementById('updBar');if(a)a.textContent=t.getting(pc);if(b)b.style.width=pc+'%'}
+        else if(ev.event==='Finished')show('restart')});
+      show('restart');try{saveOnLeave()}catch(_){}
+      await TA.process.relaunch()}
+    catch(e){lastErr=t.ierr+' '+String(e&&e.message||e).slice(0,140);show('err')}}
   btn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const m=document.getElementById('appMenu');if(m)m.hidden=true;mb.setAttribute('aria-expanded','false');run(true)});
   dlg.addEventListener('click',e=>{const b=e.target.closest('[data-u]');
     if(!b){if(e.target===dlg)close();return}
     const u=b.dataset.u;
-    if(u==='close')close();else if(u==='again')run(true);
+    if(u==='close')close();else if(u==='again')run(true);else if(u==='now')install();
     else if(u==='dl'){try{TA.opener.openUrl(b.dataset.href)}catch(_){}close()}
     else if(u==='page'){try{TA.opener.openUrl(found.page)}catch(_){}}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.hidden)close()});

@@ -20,6 +20,20 @@ GitHub → **Actions** → **Build Packed app** → **Run workflow**. After abou
 - **Android** test app: open the finished run and download `packed-android-apk`
   (a debug build: install it on your phone to try it; Google Play needs a signed build, see below).
 
+## One-click updates (Windows, macOS, Linux)
+
+The app checks GitHub Releases and offers **Update now**: it downloads the new version, installs it and restarts.
+Updates are signed, so the app only accepts ones made with your key:
+
+- the public key is in `src-tauri/tauri.conf.json` (`plugins.updater.pubkey`),
+- the private key must be saved once as a GitHub secret: **Settings → Secrets and variables → Actions →
+  New repository secret**, name `TAURI_SIGNING_PRIVATE_KEY`, value = the whole content of `packed-updater.key`.
+  (The key has no password, so `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` can stay unset.)
+- Keep a copy of the key somewhere safe. Without it, apps already installed can't receive updates.
+
+To release an update: raise `version` in `src-tauri/tauri.conf.json`, run **Build Packed app**.
+The workflow publishes the release with `latest.json`, and installed apps see it the next time they check.
+
 ## Build on your own computer
 
 1. Install [Rust](https://rustup.rs), [Node.js](https://nodejs.org) and the
