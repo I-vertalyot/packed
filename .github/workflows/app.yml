@@ -19,11 +19,14 @@ jobs:
         include:
           - platform: windows-latest
             args: ''
-          - platform: macos-latest
+          # Intel Mac machine: GitHub's Apple Silicon machines often have long queues.
+          # The build is "universal", so it runs on both Apple Silicon and Intel Macs.
+          - platform: macos-15-intel
             args: '--target universal-apple-darwin'
           - platform: ubuntu-22.04
             args: ''
     runs-on: ${{ matrix.platform }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -31,7 +34,7 @@ jobs:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          targets: ${{ startsWith(matrix.platform, 'macos') && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
       - uses: swatinem/rust-cache@v2
         with:
           workspaces: tauri/src-tauri -> target
